@@ -8,7 +8,9 @@ import { buildAlternates, clampMeta } from "@/lib/seo";
 
 const BASE_URL = "https://elektro-tel.ch";
 
-export async function generateMetadata({ params }: { params: { slug: string } }): Promise<Metadata> {
+// Next.js 16: params ist ein Promise und muss awaited werden (sonst ist slug undefined -> 404)
+export async function generateMetadata(props: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+    const params = await props.params;
     const news = getAllNews();
     const item = news.find((i: any) => i.slug === params.slug);
     if (!item) return {};
@@ -19,7 +21,8 @@ export async function generateMetadata({ params }: { params: { slug: string } })
     };
 }
 
-export default function NewsDetailPage({ params }: { params: { slug: string } }) {
+export default async function NewsDetailPage(props: { params: Promise<{ slug: string }> }) {
+    const params = await props.params;
     const news = getAllNews();
     const item = news.find((i: any) => i.slug === params.slug);
 

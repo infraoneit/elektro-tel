@@ -13,11 +13,13 @@ export async function generateStaticParams() {
     return refs.map((item: any) => ({ slug: item.slug }));
 }
 
+// Next.js 16: params ist ein Promise und muss awaited werden (sonst ist slug undefined -> 404)
 type Props = {
-    params: { slug: string }
+    params: Promise<{ slug: string }>
 };
 
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
+export async function generateMetadata(props: Props): Promise<Metadata> {
+    const params = await props.params;
     const item = getReferenceItem(params.slug);
     if (!item) return {};
     return {
@@ -26,7 +28,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     };
 }
 
-export default function ReferenceDetailPage({ params }: Props) {
+export default async function ReferenceDetailPage(props: Props) {
+    const params = await props.params;
     const item = getReferenceItem(params.slug);
     if (!item) notFound();
 
